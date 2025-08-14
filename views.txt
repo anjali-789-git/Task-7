@@ -1,0 +1,88 @@
+
+1. View: Customer Order Summary
+
+Shows each customer with their total number of orders and total spending.
+
+CREATE VIEW CustomerOrderSummary AS
+SELECT 
+    c.CustomerID,
+    c.Name AS CustomerName,
+    COUNT(o.OrderID) AS TotalOrders,
+    SUM(o.TotalAmount) AS TotalSpent
+FROM Customers c
+LEFT JOIN Orders o ON c.CustomerID = o.CustomerID
+GROUP BY c.CustomerID, c.Name;
+
+Usage Example:
+
+SELECT * FROM CustomerOrderSummary;
+
+
+---
+
+2. View: Product Sales Report
+
+Shows each product, its category, total quantity sold, and total revenue.
+
+CREATE VIEW ProductSalesReport AS
+SELECT 
+    p.ProductID,
+    p.ProductName,
+    cat.CategoryName,
+    SUM(od.Quantity) AS TotalQuantitySold,
+    SUM(od.Price * od.Quantity) AS TotalRevenue
+FROM Products p
+JOIN ProductCategory pc ON p.ProductID = pc.ProductID
+JOIN Categories cat ON pc.CategoryID = cat.CategoryID
+LEFT JOIN OrderDetails od ON p.ProductID = od.ProductID
+GROUP BY p.ProductID, p.ProductName, cat.CategoryName;
+
+Usage Example:
+
+SELECT * FROM ProductSalesReport;
+
+
+---
+
+3. View: Orders with Customer and Product Details
+
+Combines orders, customers, and products in one view.
+
+CREATE VIEW OrderDetailsFull AS
+SELECT 
+    o.OrderID,
+    o.OrderDate,
+    c.Name AS CustomerName,
+    p.ProductName,
+    od.Quantity,
+    od.Price,
+    (od.Quantity * od.Price) AS LineTotal
+FROM Orders o
+JOIN Customers c ON o.CustomerID = c.CustomerID
+JOIN OrderDetails od ON o.OrderID = od.OrderID
+JOIN Products p ON od.ProductID = p.ProductID;
+
+Usage Example:
+
+SELECT * FROM OrderDetailsFull;
+
+
+---
+
+4. View: Low Stock Products
+
+Lists products where stock is less than 10 or is NULL.
+
+CREATE VIEW LowStockProducts AS
+SELECT 
+    ProductID,
+    ProductName,
+    Stock
+FROM Products
+WHERE Stock < 10 OR Stock IS NULL;
+
+Usage Example:
+
+SELECT * FROM LowStockProducts;
+
+
